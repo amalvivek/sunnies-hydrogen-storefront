@@ -12,6 +12,27 @@ export function ProductGallery({products}: ProductGalleryProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const productRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // Handle URL hash deeplinking
+  useEffect(() => {
+    const hash = window.location.hash.slice(1); // Remove the #
+    if (hash) {
+      const productIndex = products.findIndex(
+        (p) => p.handle === hash || p.title?.toLowerCase().replace(/\s+/g, '-') === hash
+      );
+      if (productIndex >= 0) {
+        setActiveIndex(productIndex);
+        // Scroll to the product after a short delay to ensure rendering
+        setTimeout(() => {
+          productRefs.current[productIndex]?.scrollIntoView({
+            behavior: 'auto',
+            block: 'start',
+            inline: 'start',
+          });
+        }, 100);
+      }
+    }
+  }, [products]);
+
   const scrollToProduct = (index: number) => {
     productRefs.current[index]?.scrollIntoView({
       behavior: 'smooth',
@@ -19,6 +40,11 @@ export function ProductGallery({products}: ProductGalleryProps) {
       inline: 'start',
     });
     setActiveIndex(index);
+    // Update URL hash
+    const product = products[index];
+    if (product?.handle) {
+      window.history.replaceState(null, '', `#${product.handle}`);
+    }
   };
 
   // Update active index on scroll
@@ -29,7 +55,14 @@ export function ProductGallery({products}: ProductGalleryProps) {
     const viewportWidth = window.innerWidth;
     const newIndex = Math.round(scrollLeft / viewportWidth);
 
-    setActiveIndex(newIndex);
+    if (newIndex !== activeIndex && newIndex >= 0 && newIndex < products.length) {
+      setActiveIndex(newIndex);
+      // Update URL hash when scrolling
+      const product = products[newIndex];
+      if (product?.handle) {
+        window.history.replaceState(null, '', `#${product.handle}`);
+      }
+    }
   };
 
   useEffect(() => {
@@ -38,28 +71,20 @@ export function ProductGallery({products}: ProductGalleryProps) {
       container.addEventListener('scroll', handleScroll);
       return () => container.removeEventListener('scroll', handleScroll);
     }
-  }, []);
+  }, [activeIndex, products]);
 
   return (
     <div className="product-gallery">
-      {/* Navigation dots */}
-      <div className="gallery-nav">
-        {products.map((product, index) => (
-          <button
-            key={`nav-${product.id ?? index}`}
-            className={`gallery-dot ${activeIndex === index ? 'active' : ''}`}
-            onClick={() => scrollToProduct(index)}
-            aria-label={`Go to product ${index + 1}`}
-          />
-        ))}
-      </div>
-
       {/* Scrollable container */}
       <div ref={scrollContainerRef} className="gallery-container">
         {products.map((product, index) => (
           <GalleryItem
             key={product.id}
             product={product}
+            index={index}
+            totalProducts={products.length}
+            activeIndex={activeIndex}
+            onDotClick={scrollToProduct}
             ref={(el) => {
               productRefs.current[index] = el;
             }}
@@ -72,15 +97,19 @@ export function ProductGallery({products}: ProductGalleryProps) {
 
 interface GalleryItemProps {
   product: any;
+  index: number;
+  totalProducts: number;
+  activeIndex: number;
+  onDotClick: (index: number) => void;
 }
 
 const GalleryItem = forwardRef<HTMLDivElement, GalleryItemProps>(
-  ({product}, ref) => {
+  ({product, index, totalProducts, activeIndex, onDotClick}, ref) => {
     const image = product.featuredImage;
     const variantId = product.variants?.nodes?.[0]?.id || '';
 
     return (
-      <div ref={ref} className="gallery-item">
+      <div ref={ref} className="gallery-item" data-product-handle={product.handle}>
         <div className="gallery-image-container">
           {image && (
             <Image
@@ -92,15 +121,27 @@ const GalleryItem = forwardRef<HTMLDivElement, GalleryItemProps>(
           )}
         </div>
 
+        {/* Navigation dots inside each item */}
+        <div className="gallery-nav">
+          {Array.from({length: totalProducts}).map((_, dotIndex) => (
+            <button
+              key={`nav-${product.id}-${dotIndex}`}
+              className={`gallery-dot ${activeIndex === dotIndex ? 'active' : ''}`}
+              onClick={() => onDotClick(dotIndex)}
+              aria-label={`Go to product ${dotIndex + 1}`}
+            />
+          ))}
+        </div>
+
         <div className="gallery-details">
           <h2 className="gallery-title">{product.title}</h2>
-          <p className="gallery-price">
+          <div className="gallery-price">
             <Money data={product.priceRange.minVariantPrice} />
-          </p>
+          </div>
 
           <div className="gallery-actions">
             <BuyNowButton variantId={variantId}>
-              Buy Now
+              <span className="buy-now-button">Buy Now</span>
             </BuyNowButton>
             <AddToCartButton
               lines={[
@@ -110,7 +151,7 @@ const GalleryItem = forwardRef<HTMLDivElement, GalleryItemProps>(
                 },
               ]}
             >
-              Add to Cart
+              <span className="add-to-cart-button">Add to Cart</span>
             </AddToCartButton>
           </div>
         </div>
