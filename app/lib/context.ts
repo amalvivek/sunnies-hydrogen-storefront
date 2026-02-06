@@ -52,6 +52,9 @@ export async function createHydrogenRouterContext(
       cart: {
         queryFragment: CART_QUERY_FRAGMENT,
       },
+      storefront: {
+        apiVersion: env.PUBLIC_STOREFRONT_API_VERSION,
+      },
     },
     additionalContext,
   );

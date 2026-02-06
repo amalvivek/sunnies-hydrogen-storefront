@@ -17,6 +17,7 @@ import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
+import {CartProvider, ShopifyProvider} from '@shopify/hydrogen-react';
 
 export type RootLoader = typeof loader;
 
@@ -120,7 +121,7 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
 function loadDeferredData({context}: Route.LoaderArgs) {
-  const {storefront, customerAccount, cart} = context;
+  const {storefront, cart} = context;
 
   // defer the footer query (below the fold)
   const footer = storefront
@@ -137,7 +138,6 @@ function loadDeferredData({context}: Route.LoaderArgs) {
     });
   return {
     cart: cart.get(),
-    isLoggedIn: customerAccount.isLoggedIn(),
     footer,
   };
 }
@@ -178,9 +178,22 @@ export default function App() {
       shop={data.shop}
       consent={data.consent}
     >
-      <PageLayout {...data}>
-        <Outlet />
-      </PageLayout>
+      <ShopifyProvider
+        storeDomain={data.publicStoreDomain}
+        storefrontApiVersion="2025-10"
+        storefrontToken={data.consent.storefrontAccessToken}
+        countryIsoCode={data.consent.country}
+        languageIsoCode={data.consent.language}
+      >
+        <CartProvider
+          countryCode={data.consent.country}
+          languageCode={data.consent.language}
+        >
+          <PageLayout {...data}>
+            <Outlet />
+          </PageLayout>
+        </CartProvider>
+      </ShopifyProvider>
     </Analytics.Provider>
   );
 }
