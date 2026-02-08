@@ -36,7 +36,7 @@ export function ProductCarousel({
             return (
               <div
                 key={product.id}
-                className="flex-[0_0_85%] min-w-0 flex items-center justify-center px-4"
+                className="flex-[0_0_65%] min-w-0 flex items-center justify-center"
               >
                 <div
                   className={[
