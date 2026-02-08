@@ -43,7 +43,16 @@ export function VariantCarousel({
       </Button>
 
       {/* Vertical Variant Carousel */}
-      <div className="flex-1 overflow-hidden w-full min-h-0" ref={emblaRef}>
+      <div
+        className="flex-1 overflow-hidden w-full min-h-0"
+        ref={emblaRef}
+        style={{
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
+        }}
+      >
         <div className="flex flex-col h-full">
           {variants.map((variant, index) => {
             const isActive = index === activeIndex;
@@ -57,6 +66,9 @@ export function VariantCarousel({
                 className="flex-[0_0_65%] min-h-0 flex items-center justify-center py-2"
               >
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Select variant ${variant.title || ''}`}
                   className={[
                     'relative w-full h-full flex items-center justify-center cursor-pointer',
                     'transition-all duration-500 ease-out',
@@ -65,6 +77,12 @@ export function VariantCarousel({
                       : 'opacity-50 scale-90',
                   ].join(' ')}
                   onClick={() => onVariantSelect?.(variant)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onVariantSelect?.(variant);
+                    }
+                  }}
                 >
                   <Image
                     alt={displayImage.altText || product.title || 'Variant image'}

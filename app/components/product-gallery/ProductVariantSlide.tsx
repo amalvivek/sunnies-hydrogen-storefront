@@ -178,10 +178,16 @@ function EmbeddedVariantCarousel({
       </Button>
 
       {/* Vertical Variant Carousel */}
-      <div 
-        className="flex-1 overflow-hidden w-full min-h-0" 
+      <div
+        className="flex-1 overflow-hidden w-full min-h-0"
         ref={emblaRef}
-        style={{cursor: isActive ? 'grab' : 'default'}}
+        style={{
+          cursor: isActive ? 'grab' : 'default',
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
+        }}
       >
         <div className="flex flex-col h-full">
           {variants.map((variant, index) => {
