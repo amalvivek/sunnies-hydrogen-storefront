@@ -1,7 +1,5 @@
-import { Image } from '@shopify/hydrogen';
-import { Button } from '~/components/ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { EmblaViewportRefType } from 'embla-carousel-react';
+import type {EmblaViewportRefType} from 'embla-carousel-react';
+import {ProductVariantSlide} from './ProductVariantSlide';
 
 interface ProductCarouselProps {
   products: any[];
@@ -13,6 +11,8 @@ interface ProductCarouselProps {
   onNextClick: () => void;
   prevDisabled: boolean;
   nextDisabled: boolean;
+  onVariantSelect?: (productId: string, variant: any) => void;
+  onVariantChange?: (productId: string, variant: any) => void;
 }
 
 export function ProductCarousel({
@@ -25,10 +25,12 @@ export function ProductCarousel({
   onNextClick,
   prevDisabled,
   nextDisabled,
+  onVariantSelect,
+  onVariantChange,
 }: ProductCarouselProps) {
   return (
     <div className="flex-1 flex relative min-h-0">
-      {/* Main Product Image Carousel */}
+      {/* Main Product Image Carousel with Embedded Variant Carousels */}
       <div className="flex-1" ref={emblaRef}>
         <div className="flex h-full items-center">
           {products.map((product, index) => {
@@ -36,21 +38,28 @@ export function ProductCarousel({
             return (
               <div
                 key={product.id}
-                className="flex-[0_0_65%] min-w-0 flex items-center justify-center"
+                className="flex-[0_0_auto] min-w-0 flex items-center justify-center h-full"
               >
                 <div
                   className={[
-                    'relative w-full h-full flex items-center justify-center',
+                    'relative w-full h-full',
                     'transition-all duration-500 ease-out',
                     isActive
-                      ? 'opacity-100 scale-100'
+                      ? 'opacity-100'
                       : 'opacity-50 scale-90',
                   ].join(' ')}
                 >
-                  <ProductImageDisplay
+                  <ProductVariantSlide
                     product={product}
                     selectedVariant={selectedVariants[product.id]}
                     selectedVariantName={selectedVariantName}
+                    isActive={isActive}
+                    onVariantSelect={(variant) =>
+                      onVariantSelect?.(product.id, variant)
+                    }
+                    onVariantChange={(variant) =>
+                      onVariantChange?.(product.id, variant)
+                    }
                   />
                 </div>
               </div>
@@ -59,40 +68,5 @@ export function ProductCarousel({
         </div>
       </div>
     </div>
-  );
-}
-
-interface ProductImageDisplayProps {
-  product: any;
-  selectedVariant?: any;
-  selectedVariantName?: string | null;
-}
-
-function ProductImageDisplay({ product, selectedVariant, selectedVariantName }: ProductImageDisplayProps) {
-  // First try the explicitly selected variant
-  // Then try to match by variant name (sticky selection)
-  // Finally fall back to the first variant
-  const variants = product.variants?.nodes || [];
-  let variant = selectedVariant;
-
-  if (!variant && selectedVariantName) {
-    variant = variants.find((v: any) => v.title === selectedVariantName);
-  }
-
-  if (!variant) {
-    variant = variants[0];
-  }
-
-  const displayImage = variant?.image || product.featuredImage;
-
-  if (!displayImage) return null;
-
-  return (
-    <Image
-      alt={displayImage.altText || product.title}
-      data={displayImage}
-      className="w-full h-auto object-contain max-h-[50vh]"
-      sizes="(max-width: 768px) 100vw, 600px"
-    />
   );
 }

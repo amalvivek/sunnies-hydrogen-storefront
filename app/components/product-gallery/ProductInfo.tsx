@@ -1,5 +1,4 @@
 import { Money } from '@shopify/hydrogen';
-import { VariantSelector } from './VariantSelector';
 
 interface ProductInfoProps {
   product: any;
@@ -27,15 +26,6 @@ export function ProductInfo({
       <div className="text-lg text-[#666] mb-4">
         <Money data={displayPrice} />
       </div>
-
-      {/* Variant Selector Pills */}
-      {variants.length > 1 && (
-        <VariantSelector
-          variants={variants}
-          selectedVariant={selectedVariant}
-          onSelectVariant={onSelectVariant}
-        />
-      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   ProductCarousel,
   ThumbnailCarousel,
   ProductGalleryActions,
+  VariantCarousel,
 } from './product-gallery';
 import {useDotButton} from './EmblaCarouselDotButton';
 import {usePrevNextButtons} from './EmblaCarouselArrowButtons';
@@ -110,6 +111,8 @@ export function ProductGallery({products}: ProductGalleryProps) {
   // Handle keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Only handle left/right arrows for product navigation
+      // Up/down arrows are handled by the variant carousel
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         onNextButtonClick();
@@ -218,7 +221,7 @@ export function ProductGallery({products}: ProductGalleryProps) {
 
       {/* Main Content Area */}
       <div className="flex-1 flex relative min-h-0">
-        {/* Main Product Carousel */}
+        {/* Main Product Carousel with Embedded Variant Carousels */}
         <ProductCarousel
           products={products}
           selectedVariants={selectedVariants}
@@ -229,19 +232,9 @@ export function ProductGallery({products}: ProductGalleryProps) {
           onNextClick={onNextButtonClick}
           prevDisabled={prevBtnDisabled}
           nextDisabled={nextBtnDisabled}
+          onVariantSelect={handleVariantSelect}
+          onVariantChange={handleVariantSelect}
         />
-
-        {/* Right Side - Vertical Product Thumbnails */}
-        {/* <ThumbnailCarousel
-          products={products}
-          activeIndex={activeIndex}
-          thumbEmblaRef={thumbEmblaRef}
-          onThumbClick={handleThumbnailClick}
-          onPrevClick={onThumbPrevClick}
-          onNextClick={onThumbNextClick}
-          prevDisabled={thumbPrevDisabled}
-          nextDisabled={thumbNextDisabled}
-        /> */}
       </div>
 
       {/* Bottom Section - Actions */}
