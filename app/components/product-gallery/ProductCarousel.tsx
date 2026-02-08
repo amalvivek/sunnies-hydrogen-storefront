@@ -7,6 +7,7 @@ interface ProductCarouselProps {
   products: any[];
   selectedVariants: Record<string, any>;
   selectedVariantName: string | null;
+  activeIndex: number;
   emblaRef: EmblaViewportRefType;
   onPrevClick: () => void;
   onNextClick: () => void;
@@ -18,6 +19,7 @@ export function ProductCarousel({
   products,
   selectedVariants,
   selectedVariantName,
+  activeIndex,
   emblaRef,
   onPrevClick,
   onNextClick,
@@ -26,28 +28,36 @@ export function ProductCarousel({
 }: ProductCarouselProps) {
   return (
     <div className="flex-1 flex relative min-h-0">
-
-
       {/* Main Product Image Carousel */}
-      <div className="flex-1 overflow-hidden" ref={emblaRef}>
-        <div className="flex h-full">
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="flex-[0_0_100%] min-w-0 flex items-center justify-center px-16"
-            >
-              <div className="relative w-full h-full flex items-center justify-center">
-                <ProductImageDisplay
-                  product={product}
-                  selectedVariant={selectedVariants[product.id]}
-                  selectedVariantName={selectedVariantName}
-                />
+      <div className="flex-1" ref={emblaRef}>
+        <div className="flex h-full items-center">
+          {products.map((product, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <div
+                key={product.id}
+                className="flex-[0_0_85%] min-w-0 flex items-center justify-center px-4"
+              >
+                <div
+                  className={[
+                    'relative w-full h-full flex items-center justify-center',
+                    'transition-all duration-500 ease-out',
+                    isActive
+                      ? 'opacity-100 scale-100'
+                      : 'opacity-50 scale-90',
+                  ].join(' ')}
+                >
+                  <ProductImageDisplay
+                    product={product}
+                    selectedVariant={selectedVariants[product.id]}
+                    selectedVariantName={selectedVariantName}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
-
     </div>
   );
 }

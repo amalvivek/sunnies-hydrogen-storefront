@@ -312,6 +312,12 @@ export type ProductCatalogFragment = Pick<
         'id' | 'title' | 'availableForSale'
       > & {
         price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+        image?: StorefrontAPI.Maybe<
+          Pick<
+            StorefrontAPI.Image,
+            'id' | 'url' | 'altText' | 'width' | 'height'
+          >
+        >;
         selectedOptions: Array<
           Pick<StorefrontAPI.SelectedOption, 'name' | 'value'>
         >;
@@ -349,6 +355,12 @@ export type ProductsCatalogQuery = {
               'id' | 'title' | 'availableForSale'
             > & {
               price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+              image?: StorefrontAPI.Maybe<
+                Pick<
+                  StorefrontAPI.Image,
+                  'id' | 'url' | 'altText' | 'width' | 'height'
+                >
+              >;
               selectedOptions: Array<
                 Pick<StorefrontAPI.SelectedOption, 'name' | 'value'>
               >;
@@ -614,7 +626,7 @@ interface GeneratedQueryTypes {
     return: StoreRobotsQuery;
     variables: StoreRobotsQueryVariables;
   };
-  '#graphql\n  fragment ProductCatalog on Product {\n    id\n    title\n    handle\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    variants(first: 20) {\n      nodes {\n        id\n        title\n        price {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        availableForSale\n      }\n    }\n    options {\n      name\n      values\n    }\n  }\n  query ProductsCatalog($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    products(first: 50, sortKey: TITLE) {\n      nodes {\n        ...ProductCatalog\n      }\n    }\n  }\n': {
+  '#graphql\n  fragment ProductCatalog on Product {\n    id\n    title\n    handle\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    variants(first: 20) {\n      nodes {\n        id\n        title\n        price {\n          amount\n          currencyCode\n        }\n        image {\n          id\n          url\n          altText\n          width\n          height\n        }\n        selectedOptions {\n          name\n          value\n        }\n        availableForSale\n      }\n    }\n    options {\n      name\n      values\n    }\n  }\n  query ProductsCatalog($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    products(first: 50, sortKey: TITLE) {\n      nodes {\n        ...ProductCatalog\n      }\n    }\n  }\n': {
     return: ProductsCatalogQuery;
     variables: ProductsCatalogQueryVariables;
   };

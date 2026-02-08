@@ -11,7 +11,7 @@
 /* Prevent body scrolling for gallery view */
 html.gallery-view,
 html.gallery-view body {
-  overflow: hidden;
+  /* overflow: hidden; */
   height: 100dvh;
   width: 100dvw;
 }
@@ -52,7 +52,7 @@ html.gallery-view body {
 /* Gallery button styles */
 .shopify-buy-now-wrapper button,
 .shopify-buy-now-wrapper .shopify-buy-now-button,
-.shopify-buy-now-wrapper [class*="buy-now"] {
+.shopify-buy-now-wrapper [class*='buy-now'] {
   width: 100% !important;
   padding: 16px 32px !important;
   background-color: #1a1a1a !important;
@@ -69,13 +69,13 @@ html.gallery-view body {
 
 .shopify-buy-now-wrapper button:hover,
 .shopify-buy-now-wrapper .shopify-buy-now-button:hover,
-.shopify-buy-now-wrapper [class*="buy-now"]:hover {
+.shopify-buy-now-wrapper [class*='buy-now']:hover {
   background-color: #333 !important;
 }
 
 .shopify-buy-now-wrapper button:disabled,
 .shopify-buy-now-wrapper .shopify-buy-now-button:disabled,
-.shopify-buy-now-wrapper [class*="buy-now"]:disabled {
+.shopify-buy-now-wrapper [class*='buy-now']:disabled {
   opacity: 0.5 !important;
   cursor: not-allowed !important;
 }

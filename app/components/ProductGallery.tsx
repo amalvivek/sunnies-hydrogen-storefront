@@ -1,5 +1,6 @@
 import {useState, useEffect, useCallback} from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
+import {WheelGesturesPlugin} from 'embla-carousel-wheel-gestures';
 import {
   ProductInfo,
   ProductCarousel,
@@ -24,20 +25,28 @@ export function ProductGallery({products}: ProductGalleryProps) {
   );
 
   // Embla carousel for horizontal product scrolling with loop
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    loop: true,
-    align: 'center',
-    containScroll: false,
-  });
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    {
+      loop: true,
+      align: 'center',
+      containScroll: false,
+      skipSnaps: false,
+      dragFree: false,
+    },
+    [WheelGesturesPlugin()],
+  );
 
   // Embla carousel for vertical product thumbnail scrolling
-  const [thumbEmblaRef, thumbEmblaApi] = useEmblaCarousel({
-    loop: true,
-    axis: 'y',
-    align: 'start',
-    containScroll: false,
-    dragFree: false,
-  });
+  const [thumbEmblaRef, thumbEmblaApi] = useEmblaCarousel(
+    {
+      loop: true,
+      axis: 'y',
+      align: 'start',
+      containScroll: false,
+      dragFree: false,
+    },
+    [WheelGesturesPlugin()],
+  );
 
   const {selectedIndex, scrollSnaps, onDotButtonClick} = useDotButton(emblaApi);
   const {
@@ -214,6 +223,7 @@ export function ProductGallery({products}: ProductGalleryProps) {
           products={products}
           selectedVariants={selectedVariants}
           selectedVariantName={selectedVariantName}
+          activeIndex={activeIndex}
           emblaRef={emblaRef}
           onPrevClick={onPrevButtonClick}
           onNextClick={onNextButtonClick}
