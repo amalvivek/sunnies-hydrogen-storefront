@@ -72,6 +72,13 @@ const PRODUCTS_CATALOG_QUERY = `#graphql
           amount
           currencyCode
         }
+        image {
+          id
+          url
+          altText
+          width
+          height
+        }
         selectedOptions {
           name
           value
