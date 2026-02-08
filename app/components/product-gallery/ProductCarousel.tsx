@@ -24,19 +24,7 @@ export function ProductCarousel({
 }: ProductCarouselProps) {
   return (
     <div className="flex-1 flex relative min-h-0">
-      {/* Left Arrow */}
-      <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-        <Button
-          onClick={onPrevClick}
-          disabled={prevDisabled}
-          variant="outline"
-          size="icon"
-          className="w-12 h-12 rounded-full bg-white/80 shadow-md hover:bg-white transition-colors"
-          aria-label="Previous product"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </Button>
-      </div>
+      
 
       {/* Main Product Image Carousel */}
       <div className="flex-1 overflow-hidden" ref={emblaRef}>
@@ -57,19 +45,6 @@ export function ProductCarousel({
         </div>
       </div>
 
-      {/* Right Arrow */}
-      <div className="absolute right-20 top-1/2 -translate-y-1/2 z-10">
-        <Button
-          onClick={onNextClick}
-          disabled={nextDisabled}
-          variant="outline"
-          size="icon"
-          className="w-12 h-12 rounded-full bg-white/80 shadow-md hover:bg-white transition-colors"
-          aria-label="Next product"
-        >
-          <ChevronRight className="w-6 h-6" />
-        </Button>
-      </div>
     </div>
   );
 }
