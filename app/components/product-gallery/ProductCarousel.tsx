@@ -6,6 +6,7 @@ import type { EmblaViewportRefType } from 'embla-carousel-react';
 interface ProductCarouselProps {
   products: any[];
   selectedVariants: Record<string, any>;
+  selectedVariantName: string | null;
   emblaRef: EmblaViewportRefType;
   onPrevClick: () => void;
   onNextClick: () => void;
@@ -16,6 +17,7 @@ interface ProductCarouselProps {
 export function ProductCarousel({
   products,
   selectedVariants,
+  selectedVariantName,
   emblaRef,
   onPrevClick,
   onNextClick,
@@ -24,7 +26,7 @@ export function ProductCarousel({
 }: ProductCarouselProps) {
   return (
     <div className="flex-1 flex relative min-h-0">
-      
+
 
       {/* Main Product Image Carousel */}
       <div className="flex-1 overflow-hidden" ref={emblaRef}>
@@ -38,6 +40,7 @@ export function ProductCarousel({
                 <ProductImageDisplay
                   product={product}
                   selectedVariant={selectedVariants[product.id]}
+                  selectedVariantName={selectedVariantName}
                 />
               </div>
             </div>
@@ -52,10 +55,24 @@ export function ProductCarousel({
 interface ProductImageDisplayProps {
   product: any;
   selectedVariant?: any;
+  selectedVariantName?: string | null;
 }
 
-function ProductImageDisplay({ product, selectedVariant }: ProductImageDisplayProps) {
-  const variant = selectedVariant || product.variants?.nodes?.[0];
+function ProductImageDisplay({ product, selectedVariant, selectedVariantName }: ProductImageDisplayProps) {
+  // First try the explicitly selected variant
+  // Then try to match by variant name (sticky selection)
+  // Finally fall back to the first variant
+  const variants = product.variants?.nodes || [];
+  let variant = selectedVariant;
+
+  if (!variant && selectedVariantName) {
+    variant = variants.find((v: any) => v.title === selectedVariantName);
+  }
+
+  if (!variant) {
+    variant = variants[0];
+  }
+
   const displayImage = variant?.image || product.featuredImage;
 
   if (!displayImage) return null;

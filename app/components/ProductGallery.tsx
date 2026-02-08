@@ -18,6 +18,10 @@ export function ProductGallery({products}: ProductGalleryProps) {
   const [selectedVariants, setSelectedVariants] = useState<Record<string, any>>(
     {},
   );
+  // Track the selected variant name to maintain selection across products
+  const [selectedVariantName, setSelectedVariantName] = useState<string | null>(
+    null,
+  );
 
   // Embla carousel for horizontal product scrolling with loop
   const [emblaRef, emblaApi] = useEmblaCarousel({
@@ -80,20 +84,19 @@ export function ProductGallery({products}: ProductGalleryProps) {
     }
   }, [products, emblaApi]);
 
-  // Update URL hash when slide changes
+  // Initialize selectedVariantName from first product's first variant
   useEffect(() => {
-    if (activeIndex >= 0 && activeIndex < products.length) {
-      const product = products[activeIndex];
-      const variant = selectedVariants[product?.id];
-      if (product?.handle) {
-        const variantSuffix = variant?.title && variant.title !== 'Default Title'
-          ? `-${variant.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}`
-          : '';
-        const currentPath = window.location.pathname;
-        window.history.replaceState(null, '', `${currentPath}#${product.handle}${variantSuffix}`);
+    if (
+      products.length > 0 &&
+      !selectedVariantName &&
+      products[0]?.variants?.nodes?.[0]?.title
+    ) {
+      const firstVariantTitle = products[0].variants.nodes[0].title;
+      if (firstVariantTitle !== 'Default Title') {
+        setSelectedVariantName(firstVariantTitle);
       }
     }
-  }, [activeIndex, products, selectedVariants]);
+  }, [products, selectedVariantName]);
 
   // Handle keyboard navigation
   useEffect(() => {
@@ -114,11 +117,35 @@ export function ProductGallery({products}: ProductGalleryProps) {
   // Get current product
   const currentProduct = products[activeIndex] || products[0];
 
-  // Get selected variant for current product
-  const currentSelectedVariant =
-    selectedVariants[currentProduct?.id] ||
-    currentProduct?.variants?.nodes?.[0] ||
-    null;
+  // Find the best matching variant for the current product
+  // Prioritize: 1) selectedVariantName match, 2) previously selected variant, 3) first available
+  const currentSelectedVariant = useCallback(() => {
+    const variants = currentProduct?.variants?.nodes || [];
+    if (variants.length === 0) return null;
+
+    // If we have a selected variant name, try to find a matching variant
+    if (selectedVariantName) {
+      const matchingVariant = variants.find(
+        (v: any) => v.title === selectedVariantName,
+      );
+      if (matchingVariant) {
+        return matchingVariant;
+      }
+    }
+
+    // Fall back to previously selected variant for this product
+    if (selectedVariants[currentProduct?.id]) {
+      return selectedVariants[currentProduct?.id];
+    }
+
+    // Default to first available variant
+    return variants[0];
+  }, [
+    currentProduct?.id,
+    currentProduct?.variants?.nodes,
+    selectedVariantName,
+    selectedVariants,
+  ])();
 
   // Handle variant selection
   const handleVariantSelect = useCallback(
@@ -127,9 +154,28 @@ export function ProductGallery({products}: ProductGalleryProps) {
         ...prev,
         [productId]: variant,
       }));
+      // Update the shared variant name to maintain selection across products
+      if (variant?.title) {
+        setSelectedVariantName(variant.title);
+      }
     },
     [],
   );
+
+  // Update URL hash when slide changes or variant selection changes
+  useEffect(() => {
+    if (activeIndex >= 0 && activeIndex < products.length) {
+      const product = products[activeIndex];
+      const variant = currentSelectedVariant;
+      if (product?.handle) {
+        const variantSuffix = variant?.title && variant.title !== 'Default Title'
+          ? `-${variant.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}`
+          : '';
+        const currentPath = window.location.pathname;
+        window.history.replaceState(null, '', `${currentPath}#${product.handle}${variantSuffix}`);
+      }
+    }
+  }, [activeIndex, products, currentSelectedVariant]);
 
   // Handle thumbnail click
   const handleThumbnailClick = useCallback(
@@ -167,6 +213,7 @@ export function ProductGallery({products}: ProductGalleryProps) {
         <ProductCarousel
           products={products}
           selectedVariants={selectedVariants}
+          selectedVariantName={selectedVariantName}
           emblaRef={emblaRef}
           onPrevClick={onPrevButtonClick}
           onNextClick={onNextButtonClick}
