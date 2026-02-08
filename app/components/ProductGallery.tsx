@@ -66,10 +66,13 @@ export function ProductGallery({products}: ProductGalleryProps) {
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (hash && emblaApi) {
+      // Parse hash format: handle-variant-title or just handle
+      const [productHandle] = hash.split('-');
       const productIndex = products.findIndex(
         (p) =>
+          p.handle === productHandle ||
           p.handle === hash ||
-          p.title?.toLowerCase().replace(/\s+/g, '-') === hash,
+          p.title?.toLowerCase().replace(/\s+/g, '-') === productHandle,
       );
       if (productIndex >= 0) {
         emblaApi.scrollTo(productIndex);
@@ -81,11 +84,16 @@ export function ProductGallery({products}: ProductGalleryProps) {
   useEffect(() => {
     if (activeIndex >= 0 && activeIndex < products.length) {
       const product = products[activeIndex];
+      const variant = selectedVariants[product?.id];
       if (product?.handle) {
-        window.history.replaceState(null, '', `#${product.handle}`);
+        const variantSuffix = variant?.title && variant.title !== 'Default Title'
+          ? `-${variant.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}`
+          : '';
+        const currentPath = window.location.pathname;
+        window.history.replaceState(null, '', `${currentPath}#${product.handle}${variantSuffix}`);
       }
     }
-  }, [activeIndex, products]);
+  }, [activeIndex, products, selectedVariants]);
 
   // Handle keyboard navigation
   useEffect(() => {
