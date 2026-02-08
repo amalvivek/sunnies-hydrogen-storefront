@@ -46,7 +46,7 @@ export function ProductCarousel({
               key={product.id}
               className="flex-[0_0_100%] min-w-0 flex items-center justify-center px-16"
             >
-              <div className="relative w-full max-w-lg flex items-center justify-center">
+              <div className="relative w-full h-full flex items-center justify-center">
                 <ProductImageDisplay
                   product={product}
                   selectedVariant={selectedVariants[product.id]}

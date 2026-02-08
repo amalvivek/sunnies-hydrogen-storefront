@@ -167,7 +167,7 @@ export function ProductGallery({products}: ProductGalleryProps) {
         />
 
         {/* Right Side - Vertical Product Thumbnails */}
-        <ThumbnailCarousel
+        {/* <ThumbnailCarousel
           products={products}
           activeIndex={activeIndex}
           thumbEmblaRef={thumbEmblaRef}
@@ -176,7 +176,7 @@ export function ProductGallery({products}: ProductGalleryProps) {
           onNextClick={onThumbNextClick}
           prevDisabled={thumbPrevDisabled}
           nextDisabled={thumbNextDisabled}
-        />
+        /> */}
       </div>
 
       {/* Bottom Section - Actions */}
