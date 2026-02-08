@@ -69,6 +69,7 @@ export default [
       },
     },
     rules: {
+      'import/no-unresolved': ['error', {ignore: ['^virtual:']}],
       'eslint-comments/no-unused-disable': 'error',
       'no-console': [
         'warn',
