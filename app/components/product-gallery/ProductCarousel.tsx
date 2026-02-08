@@ -1,5 +1,7 @@
 import type {EmblaViewportRefType} from 'embla-carousel-react';
 import {ProductVariantSlide} from './ProductVariantSlide';
+import {Button} from '~/components/ui/button';
+import {ChevronLeft, ChevronRight} from 'lucide-react';
 
 interface ProductCarouselProps {
   products: any[];
@@ -30,6 +32,18 @@ export function ProductCarousel({
 }: ProductCarouselProps) {
   return (
     <div className="flex-1 flex relative min-h-0">
+      {/* Left Arrow */}
+      <Button
+        onClick={onPrevClick}
+        disabled={prevDisabled}
+        variant="ghost"
+        size="icon"
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 text-gray-400 hover:text-gray-600 disabled:opacity-30 transition-colors"
+        aria-label="Previous product"
+      >
+        <ChevronLeft className="w-5 h-5" />
+      </Button>
+
       {/* Main Product Image Carousel with Embedded Variant Carousels */}
       <div className="flex-1" ref={emblaRef}>
         <div className="flex h-full items-center">
@@ -67,6 +81,18 @@ export function ProductCarousel({
           })}
         </div>
       </div>
+
+      {/* Right Arrow */}
+      <Button
+        onClick={onNextClick}
+        disabled={nextDisabled}
+        variant="ghost"
+        size="icon"
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 text-gray-400 hover:text-gray-600 disabled:opacity-30 transition-colors"
+        aria-label="Next product"
+      >
+        <ChevronRight className="w-5 h-5" />
+      </Button>
     </div>
   );
 }
