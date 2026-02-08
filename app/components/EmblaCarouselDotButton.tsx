@@ -1,6 +1,6 @@
-import type {ComponentPropsWithRef} from 'react';
 import React, {useCallback, useEffect, useState} from 'react';
 import type {EmblaCarouselType} from 'embla-carousel';
+import { Button } from '~/components/ui/button';
 
 type UseDotButtonType = {
   selectedIndex: number;
@@ -45,14 +45,22 @@ export const useDotButton = (
   };
 };
 
-type PropType = ComponentPropsWithRef<'button'>;
+interface DotButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  selected?: boolean;
+}
 
-export const DotButton = (props: PropType) => {
-  const {children, ...restProps} = props;
-
+export const DotButton = ({ className, selected, ...props }: DotButtonProps) => {
   return (
-    <button type="button" {...restProps}>
-      {children}
-    </button>
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className={`w-2 h-2 rounded-full p-0 min-w-0 ${
+        selected 
+          ? 'bg-[#1a1a1a] hover:bg-[#1a1a1a]' 
+          : 'bg-gray-300 hover:bg-gray-400'
+      } ${className || ''}`}
+      {...props}
+    />
   );
 };

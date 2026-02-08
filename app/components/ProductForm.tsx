@@ -7,6 +7,7 @@ import type {
 import {AddToCartButton} from './AddToCartButton';
 import {BuyNowButton} from './BuyNowButton';
 import {useAside} from './Aside';
+import { Button } from '~/components/ui/button';
 import type {ProductFragment} from 'storefrontapi.generated';
 
 export function ProductForm({
@@ -70,9 +71,11 @@ export function ProductForm({
                   // the variant so that SEO bots do not index these as
                   // duplicated links
                   return (
-                    <button
+                    <Button
                       type="button"
-                      className={`product-options-item${
+                      variant="outline"
+                      size="sm"
+                      className={`product-options-item ${
                         exists && !selected ? ' link' : ''
                       }`}
                       key={option.name + name}
@@ -93,7 +96,7 @@ export function ProductForm({
                       }}
                     >
                       <ProductOptionSwatch swatch={swatch} name={name} />
-                    </button>
+                    </Button>
                   );
                 }
               })}
