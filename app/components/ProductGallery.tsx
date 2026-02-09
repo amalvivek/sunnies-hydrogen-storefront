@@ -228,6 +228,7 @@ export function ProductGallery({products}: ProductGalleryProps) {
           selectedVariantName={selectedVariantName}
           activeIndex={activeIndex}
           emblaRef={emblaRef}
+          emblaApi={emblaApi}
           onPrevClick={onPrevButtonClick}
           onNextClick={onNextButtonClick}
           prevDisabled={prevBtnDisabled}

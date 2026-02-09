@@ -1,7 +1,9 @@
 import type {EmblaViewportRefType} from 'embla-carousel-react';
+import type {EmblaCarouselType} from 'embla-carousel';
 import {ProductVariantSlide} from './ProductVariantSlide';
 import {Button} from '~/components/ui/button';
 import {ChevronLeft, ChevronRight} from 'lucide-react';
+import {useState, useEffect} from 'react';
 
 interface ProductCarouselProps {
   products: any[];
@@ -9,6 +11,7 @@ interface ProductCarouselProps {
   selectedVariantName: string | null;
   activeIndex: number;
   emblaRef: EmblaViewportRefType;
+  emblaApi?: EmblaCarouselType;
   onPrevClick: () => void;
   onNextClick: () => void;
   prevDisabled: boolean;
@@ -23,6 +26,7 @@ export function ProductCarousel({
   selectedVariantName,
   activeIndex,
   emblaRef,
+  emblaApi,
   onPrevClick,
   onNextClick,
   prevDisabled,
@@ -30,6 +34,23 @@ export function ProductCarousel({
   onVariantSelect,
   onVariantChange,
 }: ProductCarouselProps) {
+  const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    const onPointerDown = () => setIsDragging(true);
+    const onPointerUp = () => setIsDragging(false);
+
+    emblaApi.on('pointerDown', onPointerDown);
+    emblaApi.on('pointerUp', onPointerUp);
+
+    return () => {
+      emblaApi.off('pointerDown', onPointerDown);
+      emblaApi.off('pointerUp', onPointerUp);
+    };
+  }, [emblaApi]);
+
   return (
     <div className="flex-1 flex relative min-h-0">
       {/* Left Arrow */}
@@ -45,7 +66,11 @@ export function ProductCarousel({
       </Button>
 
       {/* Main Product Image Carousel with Embedded Variant Carousels */}
-      <div className="flex-1" ref={emblaRef}>
+      <div
+        className={`flex-1 cursor-grab ${isDragging ? 'cursor-grabbing' : ''}`}
+        data-dragging={isDragging}
+        ref={emblaRef}
+      >
         <div className="flex h-full items-center">
           {products.map((product, index) => {
             const isActive = index === activeIndex;

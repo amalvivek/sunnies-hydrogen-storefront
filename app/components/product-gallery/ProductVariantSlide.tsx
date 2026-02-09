@@ -4,7 +4,7 @@ import {ChevronUp, ChevronDown} from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
 import {WheelGesturesPlugin} from 'embla-carousel-wheel-gestures';
 import {usePrevNextButtons} from '../EmblaCarouselArrowButtons';
-import {useEffect, useCallback, useRef} from 'react';
+import {useEffect, useCallback, useRef, useState} from 'react';
 
 interface ProductVariantSlideProps {
   product: any;
@@ -84,12 +84,30 @@ function EmbeddedVariantCarousel({
     [WheelGesturesPlugin()],
   );
 
+  const [isDragging, setIsDragging] = useState(false);
+
   const {
     prevBtnDisabled,
     nextBtnDisabled,
     onPrevButtonClick,
     onNextButtonClick,
   } = usePrevNextButtons(emblaApi);
+
+  // Track drag state for cursor
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    const onPointerDown = () => setIsDragging(true);
+    const onPointerUp = () => setIsDragging(false);
+
+    emblaApi.on('pointerDown', onPointerDown);
+    emblaApi.on('pointerUp', onPointerUp);
+
+    return () => {
+      emblaApi.off('pointerDown', onPointerDown);
+      emblaApi.off('pointerUp', onPointerUp);
+    };
+  }, [emblaApi]);
 
   // Scroll to selected variant when it changes
   useEffect(() => {
@@ -163,6 +181,13 @@ function EmbeddedVariantCarousel({
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [emblaApi, isActive]);
 
+  // Determine cursor style based on active state and drag state
+  const getCursorStyle = () => {
+    if (!isActive) return 'default';
+    if (isDragging) return 'grabbing';
+    return 'grab';
+  };
+
   return (
     <div className="w-full h-full flex flex-col items-center justify-center">
       {/* Up Arrow */}
@@ -180,9 +205,10 @@ function EmbeddedVariantCarousel({
       {/* Vertical Variant Carousel */}
       <div
         className="flex-1 overflow-hidden w-full min-h-0"
+        data-dragging={isDragging}
         ref={emblaRef}
         style={{
-          cursor: isActive ? 'grab' : 'default',
+          cursor: getCursorStyle(),
           maskImage:
             'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
           WebkitMaskImage:
@@ -248,45 +274,30 @@ interface ProductImageDisplayProps {
   product: any;
   selectedVariant?: any;
   selectedVariantName?: string | null;
-  isActive: boolean;
+  isActive?: boolean;
 }
 
 function ProductImageDisplay({
   product,
   selectedVariant,
-  selectedVariantName,
-  isActive,
 }: ProductImageDisplayProps) {
-  // First try the explicitly selected variant
-  // Then try to match by variant name (sticky selection)
-  // Finally fall back to the first variant
-  const variants = product?.variants?.nodes || [];
-  let variant = selectedVariant;
-
-  if (!variant && selectedVariantName) {
-    variant = variants.find((v: any) => v.title === selectedVariantName);
+  const image = selectedVariant?.image || product?.featuredImage;
+  
+  if (!image) {
+    return (
+      <div className="w-full h-full flex items-center justify-center">
+        <p>No image available</p>
+      </div>
+    );
   }
-
-  if (!variant) {
-    variant = variants[0];
-  }
-
-  const displayImage = variant?.image || product?.featuredImage;
-
-  if (!displayImage) return null;
 
   return (
-    <div
-      className={[
-        'transition-all duration-500 ease-out',
-        isActive ? 'opacity-100 scale-100' : 'opacity-50 scale-90',
-      ].join(' ')}
-    >
+    <div className="w-full h-full flex items-center justify-center">
       <Image
-        alt={displayImage.altText || product.title}
-        data={displayImage}
+        alt={image.altText || product.title || 'Product image'}
+        data={image}
         className="w-full h-auto object-contain max-h-[50vh]"
-        sizes="(max-width: 768px) 100vw, 600px"
+        sizes="(max-width: 768px) 100vw, 500px"
       />
     </div>
   );

@@ -49,6 +49,12 @@ html.gallery-view body {
   cursor: grabbing;
 }
 
+/* Force all children to show grabbing cursor when dragging */
+[data-dragging="true"],
+[data-dragging="true"] * {
+  cursor: grabbing !important;
+}
+
 /* Gallery button styles */
 .shopify-buy-now-wrapper button,
 .shopify-buy-now-wrapper .shopify-buy-now-button,

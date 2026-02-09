@@ -2,6 +2,8 @@ import { Image } from '@shopify/hydrogen';
 import { Button } from '~/components/ui/button';
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import type { EmblaViewportRefType } from 'embla-carousel-react';
+import type { EmblaCarouselType } from 'embla-carousel';
+import { useState, useEffect } from 'react';
 
 interface VariantCarouselProps {
   product: any;
@@ -9,6 +11,7 @@ interface VariantCarouselProps {
   selectedVariant: any;
   activeIndex: number;
   emblaRef: EmblaViewportRefType;
+  emblaApi?: EmblaCarouselType;
   onPrevClick: () => void;
   onNextClick: () => void;
   prevDisabled: boolean;
@@ -22,12 +25,30 @@ export function VariantCarousel({
   selectedVariant,
   activeIndex,
   emblaRef,
+  emblaApi,
   onPrevClick,
   onNextClick,
   prevDisabled,
   nextDisabled,
   onVariantSelect,
 }: VariantCarouselProps) {
+  const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    const onPointerDown = () => setIsDragging(true);
+    const onPointerUp = () => setIsDragging(false);
+
+    emblaApi.on('pointerDown', onPointerDown);
+    emblaApi.on('pointerUp', onPointerUp);
+
+    return () => {
+      emblaApi.off('pointerDown', onPointerDown);
+      emblaApi.off('pointerUp', onPointerUp);
+    };
+  }, [emblaApi]);
+
   return (
     <div className="flex flex-col items-center h-full">
       {/* Up Arrow */}
@@ -44,7 +65,8 @@ export function VariantCarousel({
 
       {/* Vertical Variant Carousel */}
       <div
-        className="flex-1 overflow-hidden w-full min-h-0"
+        className={`flex-1 overflow-hidden w-full min-h-0 cursor-grab ${isDragging ? 'cursor-grabbing' : ''}`}
+        data-dragging={isDragging}
         ref={emblaRef}
         style={{
           maskImage:
