@@ -227,7 +227,7 @@ function EmbeddedVariantCarousel({
             return (
               <div
                 key={variant.id}
-                className="flex-[0_0_auto] min-h-0 flex items-center justify-center"
+                className="flex-[0_0_50%] min-h-0 flex items-center justify-center"
               >
                 <button
                   type="button"
