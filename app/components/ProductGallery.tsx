@@ -17,18 +17,38 @@ interface ProductGalleryProps {
 
 export function ProductGallery({products}: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  // Initialize selectedVariants with the first variant of each product
   const [selectedVariants, setSelectedVariants] = useState<Record<string, any>>(
-    {},
+    () => {
+      const initial: Record<string, any> = {};
+      products.forEach((product) => {
+        const variants = product?.variants?.nodes || [];
+        if (variants.length > 0) {
+          initial[product.id] = variants[0];
+        }
+      });
+      return initial;
+    },
   );
   // Track the selected variant name to maintain selection across products
   const [selectedVariantName, setSelectedVariantName] = useState<string | null>(
-    null,
+    () => {
+      // Initialize from first product's first variant if available
+      const firstProduct = products[0];
+      const firstVariant = firstProduct?.variants?.nodes?.[0];
+      if (firstVariant?.title && firstVariant.title !== 'Default Title') {
+        return firstVariant.title;
+      }
+      return null;
+    },
   );
 
   // Embla carousel for horizontal product scrolling with loop
+  // Disable loop when there are too few products to fill the viewport
+  const canLoop = products.length > 2;
   const [emblaRef, emblaApi] = useEmblaCarousel(
     {
-      loop: true,
+      loop: canLoop,
       align: 'center',
       containScroll: false,
       skipSnaps: false,
@@ -38,9 +58,10 @@ export function ProductGallery({products}: ProductGalleryProps) {
   );
 
   // Embla carousel for vertical product thumbnail scrolling
+  const canThumbLoop = products.length > 3;
   const [thumbEmblaRef, thumbEmblaApi] = useEmblaCarousel(
     {
-      loop: true,
+      loop: canThumbLoop,
       axis: 'y',
       align: 'start',
       containScroll: false,
@@ -94,19 +115,7 @@ export function ProductGallery({products}: ProductGalleryProps) {
     }
   }, [products, emblaApi]);
 
-  // Initialize selectedVariantName from first product's first variant
-  useEffect(() => {
-    if (
-      products.length > 0 &&
-      !selectedVariantName &&
-      products[0]?.variants?.nodes?.[0]?.title
-    ) {
-      const firstVariantTitle = products[0].variants.nodes[0].title;
-      if (firstVariantTitle !== 'Default Title') {
-        setSelectedVariantName(firstVariantTitle);
-      }
-    }
-  }, [products, selectedVariantName]);
+
 
   // Handle keyboard navigation
   useEffect(() => {

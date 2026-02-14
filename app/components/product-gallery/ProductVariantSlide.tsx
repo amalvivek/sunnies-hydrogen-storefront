@@ -72,9 +72,11 @@ function EmbeddedVariantCarousel({
   onVariantChange,
 }: EmbeddedVariantCarouselProps) {
   // Embla carousel for vertical variant scrolling with loop
+  // Disable loop when there are too few variants to fill the viewport
+  const canLoop = variants.length > 2;
   const [emblaRef, emblaApi] = useEmblaCarousel(
     {
-      loop: true,
+      loop: canLoop,
       axis: 'y',
       align: 'center',
       containScroll: false,

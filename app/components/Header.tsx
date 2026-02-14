@@ -22,7 +22,8 @@ export function Header({
 }: HeaderProps) {
   const {shop} = header;
   return (
-    <header className="header">
+    <header className="header flex gap-8  items-center">
+      <NavLink className="mr-auto w-14" prefetch="intent" to="/products" style={activeLinkStyle}>products</NavLink>
       <NavLink prefetch="intent" to="/" style={activeLinkStyle} end>
         <strong>{shop.name}</strong>
       </NavLink>
@@ -35,7 +36,7 @@ function HeaderCtas({
   cart,
 }: Pick<HeaderProps, 'cart'>) {
   return (
-    <nav className="header-ctas" role="navigation">
+    <nav className="header-ctas ml-auto w-14" role="navigation">
       <CartToggle cart={cart} />
     </nav>
   );

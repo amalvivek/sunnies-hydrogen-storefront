@@ -50,8 +50,8 @@ html.gallery-view body {
 }
 
 /* Force all children to show grabbing cursor when dragging */
-[data-dragging="true"],
-[data-dragging="true"] * {
+[data-dragging='true'],
+[data-dragging='true'] * {
   cursor: grabbing !important;
 }
 
@@ -283,7 +283,7 @@ button.reset:hover:not(:has(> *)) {
   align-items: center;
   display: flex;
   grid-gap: 1rem;
-  margin-left: auto;
+  /* margin-left: auto; */
 }
 
 .header-ctas > * {
